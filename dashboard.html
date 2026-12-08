@@ -197,6 +197,8 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
 .lk input:focus{border-color:var(--a2)}
 .lkb{display:flex;gap:8px;justify-content:center}
 .chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--a1),var(--a2))}
+.rem{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;cursor:pointer;user-select:none}
+.rem input{accent-color:var(--a2);width:16px;height:16px}
 #lkErr{color:#ff8f6b;font-size:13px;min-height:18px}
 #tip{position:fixed;pointer-events:none;background:#07080cf0;border:1px solid var(--line2);padding:7px 10px;border-radius:9px;font-size:12px;display:none;max-width:340px;z-index:9;white-space:pre-line;box-shadow:0 10px 30px #000a}
 @media(max-width:900px){.row1,.dcols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.dtot{margin-left:0;text-align:left}.big{font-size:52px}}
@@ -209,6 +211,7 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
     <div class="ttl"><b>Экранное время</b><span id="sub"></span></div>
     <button class="chip" id="demoBtn" hidden><i></i><span></span></button>
+    <button class="chip" id="lockBtn" hidden title="Забыть пароль на этом устройстве">🔓 Выйти</button>
     <div class="segc" id="seg"><div class="pill"></div>
       <button data-r="today">Сегодня</button><button data-r="week">Неделя</button><button data-r="all">Всё время</button>
     </div>
@@ -285,6 +288,7 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
   <b>Данные зашифрованы</b>
   <p>Введи пароль. Расшифровка идёт прямо в браузере — пароль никуда не отправляется.</p>
   <input id="lkIn" type="password" placeholder="Пароль" autocomplete="current-password">
+  <label class="rem"><input type="checkbox" id="lkRem" checked> Запомнить это устройство</label>
   <div class="lkb"><button type="button" class="chip" id="lkCancel">Отмена</button><button class="chip on" id="lkBtn">Открыть</button></div>
   <div id="lkErr"></div>
 </form></div>
@@ -305,24 +309,39 @@ const WEB = /^https?:$/.test(location.protocol);
 let STATS = null, TITLES = null, TZD = 0;
 const B64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
 // PBKDF2-SHA256 -> AES-256-CBC, целостность проверяется HMAC-SHA256 (encrypt-then-MAC)
-async function decryptBox(box, pass){
-  const salt=B64(box.salt), iv=B64(box.iv), ct=B64(box.ct), mac=B64(box.mac);
+async function deriveBits(pass, box){
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:box.it, hash:'SHA-256'}, base, 512));
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:B64(box.salt), iterations:box.it, hash:'SHA-256'}, base, 512));
+}
+async function openBox(box, bits){
+  const iv=B64(box.iv), ct=B64(box.ct), mac=B64(box.mac);
   const mk = await crypto.subtle.importKey('raw', bits.slice(32), {name:'HMAC', hash:'SHA-256'}, false, ['verify']);
   const signed = new Uint8Array(iv.length+ct.length); signed.set(iv); signed.set(ct, iv.length);
   if(!await crypto.subtle.verify('HMAC', mk, mac, signed)) throw new Error('wrong password');
   const ek = await crypto.subtle.importKey('raw', bits.slice(0,32), 'AES-CBC', false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC', iv}, ek, ct)));
 }
+// «Запомнить это устройство»: в браузере хранится не пароль, а выведенный из него ключ
+function savedKey(box){
+  try { const k = JSON.parse(localStorage.ttKey || sessionStorage.ttKey || 'null');
+        return k && k.salt===box.salt && k.it===box.it ? B64(k.bits) : null; } catch(e){ return null; }
+}
+function saveKey(box, bits, remember){
+  const v = JSON.stringify({salt:box.salt, it:box.it, bits:btoa(String.fromCharCode(...bits))});
+  forgetKey(); (remember ? localStorage : sessionStorage).ttKey = v;
+}
+function forgetKey(){ localStorage.removeItem('ttKey'); sessionStorage.removeItem('ttKey'); }
+const hasKey = () => !!(localStorage.ttKey || sessionStorage.ttKey);
 async function unlock(box, required){
-  if(sessionStorage.ttPass){ try { return await decryptBox(box, sessionStorage.ttPass); } catch(e){ sessionStorage.removeItem('ttPass'); } }
+  const sk = savedKey(box);
+  if(sk){ try { return await openBox(box, sk); } catch(e){ forgetKey(); } }
   return new Promise(res => {
     const m=$('lock'), inp=$('lkIn'); m.hidden=false; $('lkCancel').hidden=required; $('lkErr').textContent=''; inp.value='';
     setTimeout(()=>inp.focus(), 60);
     $('lkForm').onsubmit = async e => {
       e.preventDefault(); $('lkBtn').disabled=true; $('lkErr').textContent='Проверяю…';
-      try { const v = await decryptBox(box, inp.value); sessionStorage.ttPass = inp.value; m.hidden=true; res(v); }
+      try { const bits = await deriveBits(inp.value, box); const v = await openBox(box, bits);
+            saveKey(box, bits, $('lkRem').checked); m.hidden=true; inp.value=''; res(v); if(D) updateSub(); }
       catch(err){ $('lkErr').textContent='Неверный пароль'; inp.select(); }
       $('lkBtn').disabled=false;
     };
@@ -335,7 +354,7 @@ async function loadWeb(){
   TZD = ((STATS.tz||0) + new Date().getTimezoneOffset())*60;   // время показываем по часовому поясу владельца
   let body = STATS;
   if(STATS.enc){ body = await unlock(STATS.enc, true); if(!body) return RAW; TITLES = body.titles||null; }
-  else if(STATS.priv && sessionStorage.ttPass){ try { TITLES = (await decryptBox(STATS.priv, sessionStorage.ttPass)).titles; } catch(e){} }
+  else if(STATS.priv && savedKey(STATS.priv)){ try { TITLES = (await openBox(STATS.priv, savedKey(STATS.priv))).titles; } catch(e){} }
   const H = {g:'game', s:'social', w:'work'};
   RAW.segs = body.segs.map(([s,d,a,h]) => [s+TZD, d, body.apps[a], '', H[h]||'']);
   RAW.voice = (body.voice||[]).map(([s,d,a]) => [s+TZD, d, body.apps[a]]);
@@ -760,6 +779,7 @@ function updateSub(){
   }
   $('sub').textContent = (st.demo ? 'Демо-профиль' : WEB ? 'Профиль игрока' : 'Твой профиль') + (first ? ' · статистика с '+dateH(first) : '') + live;
   $('demoBanner').hidden = !st.demo;
+  $('lockBtn').hidden = !(WEB && hasKey());
   $('demoBtn2').hidden = !st.hasReal;
   const b = $('demoBtn');
   b.hidden = !st.hasReal;
@@ -778,6 +798,7 @@ async function start(){
 }
 $('seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b||b.dataset.r===st.range) return; st.range=b.dataset.r; render(false); });
 $('filt').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; st.filt=b.dataset.f; updateGrid(); });
+$('lockBtn').onclick = () => { forgetKey(); location.reload(); };
 $('moreBtn').onclick = () => { st.allApps = !st.allApps; updMoreBtn(); };
 $('demoBtn2').onclick = () => $('demoBtn').click();
 $('demoBtn').onclick = () => { st.demo=!st.demo; history.replaceState(null,'',st.demo?'#demo':'#'); prepare(st.demo?makeDemo():REAL); st.app=D.rank[0]; buildCards(); updateSub(); updateBalance(); render(true); };

@@ -23,6 +23,14 @@ $mx = New-Object System.Threading.Mutex($true, 'Local\PCTimeTracker_Publish', [r
 if (-not $created) { exit 0 }
 
 $cfg  = Get-Content $cfgFile -Raw -Encoding UTF8 | ConvertFrom-Json
+# соль постоянная (она не секрет): тогда ключ в браузере остаётся тем же между обновлениями
+# и «Запомнить это устройство» работает — пароль вводится один раз
+if (-not $cfg.salt) {
+  $nb = New-Object byte[] 16; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($nb)
+  $cfg | Add-Member -NotePropertyName salt -NotePropertyValue ([Convert]::ToBase64String($nb)) -Force
+  $cfg | ConvertTo-Json | Set-Content $cfgFile -Encoding UTF8
+}
+$SALT = [Convert]::FromBase64String($cfg.salt)
 $hide = @($cfg.hide)
 $sec  = Get-Content $credFile | ConvertTo-SecureString
 $pass = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
@@ -50,7 +58,7 @@ function New-Dict { New-Object 'System.Collections.Generic.Dictionary[string,obj
 
 function Protect-Text([string]$plain) {
   $rng  = [Security.Cryptography.RandomNumberGenerator]::Create()
-  $salt = New-Object byte[] 16; $rng.GetBytes($salt)
+  $salt = $SALT
   $iv   = New-Object byte[] 16; $rng.GetBytes($iv)
   $it   = 210000
   $kdf  = [Security.Cryptography.Rfc2898DeriveBytes]::new([Text.Encoding]::UTF8.GetBytes($pass), $salt, $it, [Security.Cryptography.HashAlgorithmName]::SHA256)
