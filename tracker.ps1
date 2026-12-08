@@ -82,6 +82,49 @@ function Write-Line([string]$line) {
 $names = @{}
 $cur = $null
 
+function Register-Proc($p) {
+  $proc = $p.ProcessName
+  if ($names.ContainsKey($proc)) { return }
+  $desc = $p.MainModule.FileVersionInfo.FileDescription
+  if (-not $desc) { $desc = $proc }
+  $names[$proc] = $desc
+  $path = $p.Path
+  # игры из Steam / Epic / Riot и т.п. помечаем как игры
+  $isGame = [int]($path -match '(?i)steamapps\\common|Epic Games|Riot Games|GOG Galaxy\\Games|\\Games\\')
+  Write-Line ('N({0},{1},{2});' -f (Esc $proc), (Esc $desc), $isGame)
+  Save-Icon $proc $path
+}
+
+# ---------- «в голосовом»: кто прямо сейчас использует микрофон ----------
+# Windows сама отмечает это в реестре (LastUsedTimeStop = 0, пока микрофон занят).
+# Старые версии Discord оставляют «зависшие» записи, поэтому верим только записи
+# от реально запущенного процесса, который стартовал раньше, чем занял микрофон.
+$MIC_KEY   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged'
+$VOICE_SEC = 15
+$nextVoice = 0
+$vcur = @{}
+
+function Get-VoiceProcs {
+  $res = @{}
+  foreach ($k in Get-ChildItem $MIC_KEY -ErrorAction SilentlyContinue) {
+    $v = Get-ItemProperty $k.PSPath -ErrorAction SilentlyContinue
+    if (-not $v -or $v.LastUsedTimeStop -ne 0 -or -not $v.LastUsedTimeStart) { continue }
+    $path = $k.PSChildName -replace '#', '\'
+    $name = [IO.Path]::GetFileNameWithoutExtension($path)
+    $since = [DateTime]::FromFileTime($v.LastUsedTimeStart)
+    $p = Get-Process -Name $name -ErrorAction SilentlyContinue |
+         Where-Object { $_.Path -eq $path -and $_.StartTime -le $since.AddSeconds(5) } | Select-Object -First 1
+    if ($p) { $res[$name] = $p }
+  }
+  return $res
+}
+
+function Flush-Voice([string]$name) {
+  $c = $script:vcur[$name]
+  Write-Line ('V({0},{1},{2});' -f $c.start, [int]($c.last - $c.start + $VOICE_SEC), (Esc $name))
+  $script:vcur.Remove($name)
+}
+
 function Flush {
   if (-not $script:cur) { return }
   $c = $script:cur
@@ -119,16 +162,7 @@ while ($true) {
       $title = [TTW]::Title($h)
       if ($proc -eq 'ApplicationFrameHost' -and $title) { $proc = 'uwp:' + $title }  # приложения из Microsoft Store
       if ($proc -in @('LockApp', 'Idle')) { $proc = $null }
-      elseif (-not $names.ContainsKey($proc)) {
-        $desc = $p.MainModule.FileVersionInfo.FileDescription
-        if (-not $desc) { $desc = $proc }
-        $names[$proc] = $desc
-        $path = $p.Path
-        # игры из Steam / Epic / Riot и т.п. помечаем как игры
-        $isGame = [int]($path -match '(?i)steamapps\\common|Epic Games|Riot Games|GOG Galaxy\\Games|\\Games\\')
-        Write-Line ('N({0},{1},{2});' -f (Esc $proc), (Esc $desc), $isGame)
-        Save-Icon $proc $path
-      }
+      elseif ($proc -notlike 'uwp:*') { Register-Proc $p }
     }
   }
 
@@ -139,6 +173,20 @@ while ($true) {
   if ($proc) {
     if (-not $cur) { $cur = @{ proc = $proc; title = $title; start = $now; last = $now } }
     else { $cur.last = $now }
+  }
+
+  # голосовые звонки считаем, даже когда ты AFK и окно свёрнуто
+  if ($now -ge $nextVoice) {
+    $nextVoice = $now + $VOICE_SEC
+    $active = Get-VoiceProcs
+    foreach ($n in @($vcur.Keys)) {
+      $c = $vcur[$n]
+      if (-not $active.ContainsKey($n) -or ($now - $c.last) -gt 3 * $VOICE_SEC -or ($now - $c.start) -ge 300) { Flush-Voice $n }
+    }
+    foreach ($n in $active.Keys) {
+      Register-Proc $active[$n]
+      if ($vcur.ContainsKey($n)) { $vcur[$n].last = $now } else { $vcur[$n] = @{ start = $now; last = $now } }
+    }
   }
 
   Start-Sleep -Seconds $TICK_SEC

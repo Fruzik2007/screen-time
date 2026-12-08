@@ -53,6 +53,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
 
 /* hero */
 .big{font-size:68px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0 .25em 0 .05em}
 .big u,.mid u{text-decoration:none;font-size:.42em;color:var(--mut);font-weight:600;letter-spacing:0;margin:0 .35em 0 .08em}
 .mid{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 .lbl{color:var(--mut);font-size:13px}
@@ -163,6 +164,32 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
 .filt{display:flex;gap:6px;margin-bottom:14px}
 .filt .chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--a1),var(--a2))}
 
+.demo-b{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--a2) 55%,transparent);background:color-mix(in srgb,var(--a1) 10%,transparent)}
+.demo-b p{margin:0;flex:1;min-width:240px;font-size:13px;color:#d9dce4}
+.demo-b p b{color:#fff}
+.balw .bal{cursor:pointer}
+.exb{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 9px;margin-left:8px;transition:all .25s;vertical-align:1px}
+.exb i{font-style:normal;display:inline-block;transition:transform .35s var(--ease)}
+.balw .bal:hover .exb{color:var(--text);border-color:#ffffff40}
+.balw.open .exb{color:var(--text);background:#ffffff10}
+.balw.open .exb i{transform:rotate(180deg)}
+.blist{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.balw.open .blist{grid-template-rows:1fr}
+.bin{overflow:hidden;min-height:0}
+.bi{display:grid;grid-template-columns:26px 1fr 80px 92px;gap:10px;align-items:center;padding:5px 8px 5px 54px;font-size:13px}
+.bi .ico{width:26px;height:26px;border-radius:8px;font-size:10px;box-shadow:none}
+.bi .pb{height:6px}
+.bi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bnote{padding:4px 8px 10px 54px;font-size:12px;color:var(--mut)}
+.bnote b{color:var(--text)}
+.ac.more{display:none}
+.apps.all .ac.more{display:block;animation:fadeUp .5s var(--ease) both}
+.morew{display:flex;justify-content:center;margin-top:16px}
+.morew b{display:inline-block;transition:transform .3s}
+.ac .vc{font-size:12px;color:var(--mut);margin-top:9px;min-height:16px}
+.vrow{margin:8px 28px 0;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--social) 12%,transparent);border:1px solid color-mix(in srgb,var(--social) 30%,transparent);font-size:14px}
+.vrow b{color:#fff}
 #lock{position:fixed;inset:0;background:#05060acc;backdrop-filter:blur(10px);display:grid;place-items:center;z-index:20}
 .lk{width:min(400px,92vw);text-align:center;display:grid;gap:12px;justify-items:center;padding:30px 28px}
 .lk b{font-size:20px}.lk p{margin:0;color:var(--mut);font-size:13px}
@@ -187,6 +214,10 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
     </div>
   </header>
 
+  <div class="demo-b" id="demoBanner" hidden>
+    <p>🎭 <b>Это демо-профиль</b> — цифры придуманы для примера (Rust, Discord, «сегодня 3 часа» и т.д.). Твоя настоящая статистика появится здесь после установки трекера: он считает с момента установки.</p>
+    <button class="chip" id="demoBtn2" hidden>Показать мои данные</button>
+  </div>
   <div class="row1">
     <div class="card">
       <div class="lbl" id="heroL">За неделю за компьютером</div>
@@ -208,6 +239,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
 
   <div class="sec-t"><h2>Игры и программы</h2><span>нажми на карточку</span></div>
   <div class="apps" id="apps"></div>
+  <div class="morew"><button class="chip" id="moreBtn" hidden></button></div>
 
   <section class="card det" id="det">
     <div class="dhead">
@@ -222,6 +254,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
       <div class="tile"><div class="lbl">Любимый день</div><div class="mid" id="dFav"></div><div class="s" id="dFavS"></div></div>
     </div>
     <div class="share"><div class="lbl"><span>Доля от всего экранного времени за период</span><b id="dShareP"></b></div><div class="pb xl"><i id="dShare"></i></div></div>
+    <div class="vrow" id="dVoice"></div>
     <div class="dcols">
       <div><h3>По дням недели</h3><div id="dWd"></div></div>
       <div><h3>Когда залипаешь</h3><div class="hm" id="dHm"></div>
@@ -259,8 +292,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22p
 <script>
 /* ================== приём данных из data/*.js (их пишет tracker.ps1) ================== */
 let RAW, ICONS = {}, months = null, iconList = [];
-function resetRaw(){ RAW = {segs:[], names:{}, games:{}}; months = null; iconList = []; }
+function resetRaw(){ RAW = {segs:[], voice:[], names:{}, games:{}}; months = null; iconList = []; }
 function R(s,d,p,t){ RAW.segs.push([s,d,p,t||'']); }
+function V(s,d,p){ RAW.voice.push([s,d,p]); }   // время в голосовом (микрофон занят), даже если окно свёрнуто
 function N(p,n,g){ RAW.names[p]=n; if(g) RAW.games[p]=1; }
 function M(m){ months=m; }
 function IC(l){ iconList=l; }
@@ -304,6 +338,7 @@ async function loadWeb(){
   else if(STATS.priv && sessionStorage.ttPass){ try { TITLES = (await decryptBox(STATS.priv, sessionStorage.ttPass)).titles; } catch(e){} }
   const H = {g:'game', s:'social', w:'work'};
   RAW.segs = body.segs.map(([s,d,a,h]) => [s+TZD, d, body.apps[a], '', H[h]||'']);
+  RAW.voice = (body.voice||[]).map(([s,d,a]) => [s+TZD, d, body.apps[a]]);
   RAW.names = body.names||{}; RAW.games = body.games||{};
   Object.assign(ICONS, body.icons||{});
   return RAW;
@@ -432,7 +467,9 @@ function prepare(raw){
   for(const k in infoCache) delete infoCache[k];
   CACHE = {};
   const tot = {}; for(const s of D.segs) tot[s[2]]=(tot[s[2]]||0)+s[1];
+  D.voice = (raw.voice||[]).map(v=>[v[0],v[1],normProc(v[2])]).sort((a,b)=>a[0]-b[0]);
   D.rank = Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  for(const v of D.voice) if(!D.rank.includes(v[2])) D.rank.push(v[2]);   // программы, где ты был только в голосовом
   D.allTot = tot;
 }
 function rangeStart(r){ const n=nowS(); return r==='all' ? -Infinity : dayStart(n) - (r==='week' ? 6*86400 : 0); }
@@ -450,6 +487,8 @@ function compute(r){
     o.how[w*24+h]+=d; o.cats[catOf(p,t,hh)]+=d; o.total+=d; o.days.add(dkey(s));
   }
   for(const p in o.A) o.A[p].sessions = sessions(o.A[p].segs);
+  o.V = {}; o.voice = 0;
+  for(const [s,d,p] of D.voice) if(s>=start){ o.V[p]=(o.V[p]||0)+d; o.voice+=d; }
   return CACHE[r] = o;
 }
 // сессия — отрезки одной программы с перерывами не больше 10 минут (алт-таб в Discord не рвёт катку)
@@ -479,20 +518,29 @@ const st = {range:'week', app:null, filt:'app', demo:false, hasReal:false};
 /* ================== отрисовка ================== */
 const $ = id => document.getElementById(id);
 
+const SHOW = 8, MAXC = 24;
+function updMoreBtn(){
+  const n = Math.min(D.rank.length, MAXC), b = $('moreBtn');
+  b.hidden = n <= SHOW;
+  $('apps').classList.toggle('all', !!st.allApps);
+  b.innerHTML = st.allApps ? 'Свернуть <b>▴</b>' : `Показать все приложения (${n}) <b>▾</b>`;
+}
+function miniIco(p){ const i=info(p); return `<div class="ico${ICONS[p]?' img':''}" style="--c1:${i.c1};--c2:${i.c2}">${icoHTML(p)}</div>`; }
 function buildCards(){
   const box = $('apps'); box.innerHTML='';
-  D.rank.slice(0,12).forEach(p=>{
+  D.rank.slice(0,MAXC).forEach((p,idx)=>{
     const i = info(p);
     const el = document.createElement('div');
-    el.className='ac'; el.tabIndex=0; el.dataset.app=p;
+    el.className='ac'+(idx>=SHOW?' more':''); el.tabIndex=0; el.dataset.app=p;
     el.style.setProperty('--c1',i.c1); el.style.setProperty('--c2',i.c2);
     el.innerHTML = `<div class="top"><div class="ico${ICONS[p]?' img':''}">${icoHTML(p)}</div>
       <div style="min-width:0"><div class="nm">${esc(i.n)}</div><div class="ct">${CAT_LABEL[i.cat]}</div></div></div>
-      <div class="tm"></div><div class="pb"><i></i></div>`;
+      <div class="tm"></div><div class="pb"><i></i></div><div class="vc"></div>`;
     el.onclick = () => selectApp(p);
     el.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selectApp(p); } };
     box.appendChild(el);
   });
+  updMoreBtn();
   // постоянные элементы деталей
   $('dWd').innerHTML = WD.map(w=>`<div class="wdr"><span>${w}</span><div class="pb"><i></i></div><b></b></div>`).join('');
   let hm=''; for(let w=0;w<7;w++){ hm+=`<span>${WD[w]}</span>`; for(let h=0;h<24;h++) hm+='<i></i>'; }
@@ -501,12 +549,13 @@ function buildCards(){
 }
 
 function updateCards(o){
-  const max = Math.max(1,...D.rank.slice(0,12).map(p=>o.A[p]?.sec||0));
+  const max = Math.max(1,...D.rank.slice(0,MAXC).map(p=>o.A[p]?.sec||0));
   document.querySelectorAll('.ac').forEach(el=>{
-    const p=el.dataset.app, sec=o.A[p]?.sec||0;
+    const p=el.dataset.app, sec=o.A[p]?.sec||0, v=o.V[p]||0;
     tSec(el.querySelector('.tm'), sec);
     bar(el.querySelector('.pb i'), sec/max*100);
-    el.classList.toggle('zero', !sec);
+    el.querySelector('.vc').textContent = v ? '🎙 '+fmt(v)+' в голосовом' : '';
+    el.classList.toggle('zero', !sec && !v);
     el.classList.toggle('sel', p===st.app);
   });
 }
@@ -528,24 +577,40 @@ function updateHero(o){
   $('cFav').innerHTML = fav ? `${esc(info(fav).n)} · <em>${Math.round(o.A[fav].sec/o.total*100)}%</em>` : '—';
 }
 
+function appsByCat(a){
+  const m = {game:{}, social:{}, work:{}};
+  for(const [s,d,p,t,hh] of D.segs) if(s>=a){ const c=catOf(p,t,hh); m[c][p]=(m[c][p]||0)+d; }
+  return m;
+}
 function updateBalance(){
   const n = nowS(), a = dayStart(n)-6*86400;
-  const cur = catsBetween(a, Infinity), prev = catsBetween(a-7*86400, a);
+  const cur = catsBetween(a, Infinity), prev = catsBetween(a-7*86400, a), per = appsByCat(a);
+  let vWeek = 0; const vApps = {};
+  for(const [s,d,p] of D.voice) if(s>=a){ vWeek+=d; vApps[p]=(vApps[p]||0)+d; }
   const tot = cur.game+cur.social+cur.work || 1;
   const ks = ['game','social','work'];
   $('stack').querySelectorAll('i').forEach((el,i)=>{ el.style.flexGrow = cur[ks[i]]/tot*100 || 0.0001; });
   const box = $('bals');
-  if(!box.children.length) box.innerHTML = ks.map(k=>`<div class="bal" data-k="${k}">
+  if(!box.children.length){
+    box.innerHTML = ks.map(k=>`<div class="balw" data-k="${k}"><div class="bal">
       <div class="em" style="background:color-mix(in srgb,${CATS[k].c} 18%,transparent);color:${CATS[k].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CATS[k].ic}</svg></div>
-      <div class="n">${CATS[k].n}</div><div class="v"></div><div class="d"><span class="p"></span><span class="x"></span></div></div>`).join('');
+      <div class="n">${CATS[k].n}<span class="exb">приложения <i>▾</i></span></div><div class="v"></div><div class="d"><span class="p"></span><span class="x"></span></div></div>
+      <div class="blist"><div class="bin"></div></div></div>`).join('');
+    box.querySelectorAll('.bal').forEach(b => b.onclick = () => b.parentElement.classList.toggle('open'));
+  }
   ks.forEach(k=>{
     const el = box.querySelector(`[data-k="${k}"]`);
     tSec(el.querySelector('.v'), cur[k]);
-    el.querySelector('.p').textContent = Math.round(cur[k]/tot*100)+'% времени';
+    el.querySelector('.p').textContent = Math.round(cur[k]/tot*100)+'% времени' + (k==='social' && vWeek>600 ? ' · 🎙 +'+fmt(vWeek)+' фоном' : '');
     const x = el.querySelector('.x');
     if(prev[k] > 600){ const ch = Math.round((cur[k]-prev[k])/prev[k]*100);
       x.className = 'x ' + (ch>0 ? 'up' : 'down'); x.textContent = (ch>0?'▲ +':'▼ ')+ch+'% к прошлой'; }
     else { x.className='x'; x.textContent = cur[k] ? 'новое на этой неделе' : ''; }
+    const list = Object.entries(per[k]).sort((x,y)=>y[1]-x[1]).slice(0,6), mx = list[0]?.[1]||1;
+    let html = list.map(([p,v])=>`<div class="bi" style="--c1:${info(p).c1};--c2:${info(p).c2}">${miniIco(p)}<span>${esc(info(p).n)}</span><div class="pb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${fmt(v)}</b></div>`).join('');
+    if(!list.length) html = '<div class="bnote">За неделю ничего</div>';
+    if(k==='social' && vWeek>60) html += `<div class="bnote">🎙 Ещё <b>${fmt(vWeek)}</b> в голосовом фоном (${Object.entries(vApps).sort((x,y)=>y[1]-x[1]).map(([p,v])=>esc(info(p).n)+' — '+fmt(v)).join(', ')}) — это время идёт параллельно с играми и в сумму не входит</div>`;
+    el.querySelector('.bin').innerHTML = html;
   });
 }
 
@@ -577,6 +642,10 @@ function updateDetail(o, swap){
   const share = o.total ? (a?.sec||0)/o.total*100 : 0;
   $('dShareP').textContent = share.toFixed(share<10?1:0)+'%';
   bar($('dShare'), share);
+  const vs = o.V[p]||0, vbox = $('dVoice');
+  vbox.style.display = vs ? '' : 'none';
+  if(vs){ const ov = overlapWithGames(p, rangeStart(st.range));
+    vbox.innerHTML = `🎙 В голосовом за период: <b>${fmt(vs)}</b>${ov>60 ? ` · из них во время игр: <b>${fmt(ov)}</b>` : ''} <span style="color:var(--mut)">— считается, даже когда окно свёрнуто</span>`; }
   const wmax = Math.max(...wd, 1);
   [...$('dWd').children].forEach((row,k)=>{
     row.classList.toggle('best', !!wd[k] && k===bw);
@@ -604,6 +673,13 @@ function updateDetail(o, swap){
   $('dTtl').innerHTML = tt.map(([k,v])=>`<div class="trow"><span title="${esc(k)}">${esc(k)}</span><div class="pb"><i style="width:${(v/tmax*100).toFixed(1)}%"></i></div><b>${fmt(v)}</b></div>`).join('');
 }
 
+function overlapWithGames(p, start){
+  const v = D.voice.filter(x=>x[2]===p && x[0]>=start).map(x=>[x[0],x[0]+x[1]]);
+  const g = D.segs.filter(x=>x[0]>=start && catOf(x[2],x[3],x[4])==='game').map(x=>[x[0],x[0]+x[1]]);
+  let i=0, j=0, sum=0;
+  while(i<v.length && j<g.length){ const a=Math.max(v[i][0],g[j][0]), b=Math.min(v[i][1],g[j][1]); if(b>a) sum+=b-a; if(v[i][1]<g[j][1]) i++; else j++; }
+  return sum;
+}
 function titlesFor(p, a){
   if(!WEB || st.demo) return a?.titles;
   if(!TITLES) return STATS && STATS.priv ? 'locked' : null;
@@ -683,6 +759,8 @@ function updateSub(){
     live = ago < 25*60 ? ' · 🟢 сейчас за ПК: '+info(l[2]).n : ' · ⚪ был за ПК '+agoTxt(ago)+' назад';
   }
   $('sub').textContent = (st.demo ? 'Демо-профиль' : WEB ? 'Профиль игрока' : 'Твой профиль') + (first ? ' · статистика с '+dateH(first) : '') + live;
+  $('demoBanner').hidden = !st.demo;
+  $('demoBtn2').hidden = !st.hasReal;
   const b = $('demoBtn');
   b.hidden = !st.hasReal;
   b.querySelector('span').textContent = st.demo ? 'Показать мои данные' : 'Посмотреть демо';
@@ -700,6 +778,8 @@ async function start(){
 }
 $('seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b||b.dataset.r===st.range) return; st.range=b.dataset.r; render(false); });
 $('filt').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; st.filt=b.dataset.f; updateGrid(); });
+$('moreBtn').onclick = () => { st.allApps = !st.allApps; updMoreBtn(); };
+$('demoBtn2').onclick = () => $('demoBtn').click();
 $('demoBtn').onclick = () => { st.demo=!st.demo; history.replaceState(null,'',st.demo?'#demo':'#'); prepare(st.demo?makeDemo():REAL); st.app=D.rank[0]; buildCards(); updateSub(); updateBalance(); render(true); };
 addEventListener('resize', moveSeg);
 const tip = $('tip');
@@ -715,9 +795,9 @@ document.addEventListener('mousemove', e=>{
 setInterval(async ()=>{
   if(document.hidden || st.demo) return;
   const sel = st.app; REAL = await loadReal(); if(!REAL.segs.length) return;
-  const known = D.rank.slice(0,12).join();
+  const known = D.rank.slice(0,MAXC).join();
   prepare(REAL); if(D.rank.includes(sel)) st.app = sel;
-  if(D.rank.slice(0,12).join()!==known) buildCards();
+  if(D.rank.slice(0,MAXC).join()!==known) buildCards();
   updateSub(); updateBalance(); render(false);
 }, 60000);
 
@@ -738,7 +818,9 @@ function makeDemo(){
     cs2:['Counter-Strike 2'],
   };
   const names = {RustClient:'Rust',Discord:'Discord',steam:'Steam',chrome:'Google Chrome',Spotify:'Spotify',Code:'Visual Studio Code',UnrealEditor:'Unreal Editor',Telegram:'Telegram Desktop',cs2:'Counter-Strike 2'};
-  const segs = [], now = nowS();
+  const segs = [], voice = [], now = nowS();
+  // голосовой в Discord, пока идёт катка (окно Discord при этом свёрнуто)
+  const vpush = (t0,t1) => { for(let t=t0; t<t1 && t<now; t+=300) voice.push([Math.round(t), Math.round(Math.min(300, t1-t, now-t)), 'Discord']); };
   const push = (t,len,p) => { if(t>=now) return; segs.push([Math.round(t), Math.round(Math.min(len, now-t)), p, pick(T[p])]); };
   // блок времени в одной программе, иногда с короткими переключениями (alt-tab)
   function block(t, hours, p, inter=0, withP=['Discord']){
@@ -749,6 +831,7 @@ function makeDemo(){
     }
     return t + U(60,600);
   }
+  function rust(t, h){ const e = block(t, h, 'RustClient', .05); if(rnd()<.85) vpush(t-U(0,900), e-U(0,600)); return e; }
   const today0 = dayStart(now);
   for(let i=125; i>=0; i--){
     const d0 = today0 - i*86400 - SHIFT;               // полночь календарного дня
@@ -763,7 +846,7 @@ function makeDemo(){
       t = block(t, U(.6,1.5), 'UnrealEditor', .05, ['chrome','Telegram']);
       t = block(t, U(.3,.7), 'chrome', .05, ['Telegram']);
       t = block(at(19.6), U(.2,.5), 'Discord', .1, ['Spotify']);
-      if(rnd() < (recent?.9:.6)){ t = block(at(21), U(.05,.15), 'steam'); block(t, U(1.75,3.1)*rk, 'RustClient', .05); }
+      if(rnd() < (recent?.9:.6)){ t = block(at(21), U(.05,.15), 'steam'); rust(t, U(1.75,3.1)*rk); }
       else if(rnd()<.6) block(at(21), U(.8,1.6), 'cs2', .04);
       else block(at(21), U(.6,1.2), 'chrome', .05, ['Discord']);
     } else if(w===4){                                   // пятница: главная ночь недели
@@ -771,23 +854,24 @@ function makeDemo(){
       t = block(at(18.5), U(.4,.8), 'chrome', .05, ['Discord']);
       t = block(t, U(.3,.6), 'Discord', .1, ['Spotify']);
       t = block(at(21.4), U(.05,.15), 'steam');
-      block(t, U(5,6.5)*rk, 'RustClient', .05);
+      rust(t, U(5,6.5)*rk);
     } else if(w===5){                                   // суббота
       t = block(at(12.5), U(.4,.8), 'chrome', .05, ['Telegram']);
       t = block(t, U(.2,.4), 'Discord', .1);
-      t = block(at(14), U(1.5,2.5)*rk, 'RustClient', .05);
+      t = rust(at(14), U(1.5,2.5)*rk);
       t = block(at(17.5), U(.4,.8), 'chrome', .05, ['Spotify']);
-      if(rnd()<.85) block(at(22.5), U(2.5,4)*rk, 'RustClient', .05);
+      if(rnd()<.85) rust(at(22.5), U(2.5,4)*rk);
       else block(at(21), U(1,2), 'cs2', .04);
     } else {                                            // воскресенье: доигрываем и догоняем учёбу
-      t = block(at(13), U(2,3.5)*rk, 'RustClient', .05);
+      t = rust(at(13), U(2,3.5)*rk);
       t = block(at(17), U(.8,1.4), 'Code', .07, ['Telegram','chrome']);
       t = block(t, U(.6,1.2), 'UnrealEditor', .05, ['chrome']);
       block(at(20.5), U(.4,.9), 'chrome', .05, ['Discord','Spotify']);
     }
   }
   segs.sort((a,b)=>a[0]-b[0]);
-  return {segs, names, games:{RustClient:1,cs2:1}};
+  voice.sort((a,b)=>a[0]-b[0]);
+  return {segs, voice, names, games:{RustClient:1,cs2:1}};
 }
 
 start();

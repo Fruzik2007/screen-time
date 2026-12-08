@@ -71,7 +71,7 @@ function Protect-Text([string]$plain) {
 # ---------- читаем сырые данные ----------
 $sb = New-Object Text.StringBuilder
 foreach ($f in Get-ChildItem $dataDir -Filter '????-??.js' | Sort-Object Name) {
-  foreach ($m in [regex]::Matches([IO.File]::ReadAllText($f.FullName), '(?m)^([RN])\((.*)\);\r?$')) {
+  foreach ($m in [regex]::Matches([IO.File]::ReadAllText($f.FullName), '(?m)^([RNV])\((.*)\);\r?$')) {
     [void]$sb.Append('["').Append($m.Groups[1].Value).Append('",').Append($m.Groups[2].Value).Append('],')
   }
 }
@@ -80,6 +80,7 @@ $rows = $js.DeserializeObject('[' + $sb.ToString().TrimEnd(',') + ']')
 $names = New-Dict; $games = New-Dict
 $apps = New-Object 'System.Collections.Generic.List[string]'; $appIdx = @{}
 $segs = New-Object 'System.Collections.Generic.List[object]'
+$voice = New-Object 'System.Collections.Generic.List[object]'
 $titles = @{}
 $browsers = 'chrome', 'msedge', 'firefox', 'opera', 'browser'
 $reGame = '(?i)rust ?labs|rustmaps|battlemetrics|steam|twitch.*rust'
@@ -90,9 +91,10 @@ foreach ($r in $rows) {
   if ($r[0] -eq 'N') { $names[[string]$r[1]] = [string]$r[2]; if ($r.Count -gt 3 -and $r[3]) { $games[[string]$r[1]] = 1 }; continue }
   $s = [long]$r[1]; $d = [int]$r[2]; $p = [string]$r[3]; $t = [string]$r[4]
   if ($hide -contains $p) { continue }
+  if (-not $appIdx.ContainsKey($p)) { $appIdx[$p] = $apps.Count; $apps.Add($p) }
+  if ($r[0] -eq 'V') { $voice.Add([object[]]@($s, $d, $appIdx[$p])); continue }
   $h = ''
   if ($browsers -contains $p) { if ($t -match $reGame) { $h = 'g' } elseif ($t -match $reSoc) { $h = 's' } else { $h = 'w' } }
-  if (-not $appIdx.ContainsKey($p)) { $appIdx[$p] = $apps.Count; $apps.Add($p) }
   $ai = $appIdx[$p]
   if ($last -and $last[2] -eq $ai -and $last[3] -eq $h -and ($s - ($last[0] + $last[1])) -le 30 -and $s -ge $last[0]) {
     $last[1] = [int]([Math]::Max($last[1], $s + $d - $last[0]))
@@ -134,7 +136,7 @@ $usedGames = New-Dict; foreach ($p in $apps) { if ($games.ContainsKey($p)) { $us
 
 $body = New-Dict
 $body['apps'] = $apps.ToArray(); $body['names'] = $usedNames; $body['games'] = $usedGames
-$body['icons'] = $icons; $body['segs'] = $segs.ToArray()
+$body['icons'] = $icons; $body['segs'] = $segs.ToArray(); $body['voice'] = $voice.ToArray()
 
 $out = New-Dict
 $out['v'] = 1
