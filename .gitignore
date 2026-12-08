@@ -1,0 +1,5 @@
+# личные данные никогда не попадают в репозиторий
+data/
+site-out/
+publish.cred
+publish.log
