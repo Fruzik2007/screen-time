@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Экранное время</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -123,7 +127,7 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
 .dtot{margin-left:auto;text-align:right}
 .dtot .big{font-size:56px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 28px}
-.tile{padding:16px 18px;border-radius:16px;background:#0000002e;border:1px solid var(--line);transition:transform .3s var(--ease),border-color .3s,background .3s}
+.tile{min-width:0;padding:16px 18px;border-radius:16px;background:#0000002e;border:1px solid var(--line);transition:transform .3s var(--ease),border-color .3s,background .3s}
 .tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a1) 45%,transparent);background:color-mix(in srgb,var(--a1) 8%,#00000030)}
 .tile .mid{margin:6px 0 2px;font-size:26px}
 .tile .s{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -207,6 +211,68 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
 #lkErr{color:#ff8f6b;font-size:13px;min-height:18px}
 #tip{position:fixed;pointer-events:none;background:#07080cf0;border:1px solid var(--line2);padding:7px 10px;border-radius:9px;font-size:12px;display:none;max-width:340px;z-index:9;white-space:pre-line;box-shadow:0 10px 30px #000a}
 @media(max-width:900px){.row1,.dcols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.dtot{margin-left:0;text-align:left}.big{font-size:52px}}
+/* ---------- телефон ---------- */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+.ac,.bal,.chip,.segc button{touch-action:manipulation}
+@media(hover:none){
+  .ac:hover,.cap:hover,.tile:hover{transform:none}
+  .ac:hover{border-color:var(--line);box-shadow:none}
+  .ac:hover::before{opacity:.45}.ac:hover::after{opacity:0}
+  .ac.sel{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 14px 30px -14px color-mix(in srgb,var(--c1) 80%,transparent)}
+  .ac.sel::before{opacity:1}
+  .ac:active,.chip:active,.bal:active{transform:scale(.97);transition-duration:.12s}
+}
+@media(max-width:640px){
+  .wrap{padding:14px max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  header{gap:10px;margin-bottom:12px}
+  .logo{width:36px;height:36px;border-radius:11px}
+  .ttl b{font-size:17px}.ttl span{font-size:12px}
+  .segc{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:6;margin-bottom:12px;background:#14161ccc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .segc button{flex:1;padding:9px 6px;font-size:14px}
+  #demoBtn,#lockBtn{padding:6px 10px;font-size:12px}
+  .card{padding:16px;border-radius:18px;box-shadow:0 10px 24px -16px #000}
+  .big{font-size:46px}.dtot .big{font-size:42px}
+  .caps{gap:8px;margin-top:14px}
+  .kp{display:none}
+  .bal .d{font-size:11px}
+  .cap{padding:9px 12px}.cap b{font-size:14px;white-space:normal}
+  .sec-t{margin:24px 2px 10px}.sec-t h2{font-size:18px}.sec-t span{font-size:12px}
+  .apps{grid-template-columns:1fr 1fr;gap:10px}
+  .ac{padding:12px 12px 14px;border-radius:16px}
+  .ac::after{display:none}
+  .ac .top{gap:9px;margin-bottom:10px}
+  .ac .ico{width:34px;height:34px;border-radius:10px;font-size:13px}
+  .ac .nm{font-size:14px}.ac .ct{font-size:11px}
+  .ac .tm{font-size:20px;margin-bottom:8px}
+  .ac .vc{font-size:11px;margin-top:7px}
+  .bal{grid-template-columns:30px 1fr auto;gap:2px 10px;padding:8px 4px}
+  .bal .em{width:30px;height:30px;border-radius:9px}
+  .exb{margin-left:6px;padding:1px 7px}
+  .bi{grid-template-columns:22px 1fr 56px 82px;gap:8px;padding:5px 4px 5px 44px;font-size:12px}
+  .bi .ico{width:22px;height:22px}
+  .bnote{padding:4px 4px 8px 44px}
+  .dhead{padding:18px 16px 4px;gap:14px}
+  .dhead .ico{width:58px;height:58px;border-radius:16px}
+  .dname{font-size:26px}
+  .dtot{width:100%}
+  .tiles{padding:12px 16px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile{padding:12px 14px}.tile .mid{font-size:21px}.tile .s{white-space:normal;font-size:11px}
+  .share{padding:4px 16px 6px}
+  .vrow{margin:8px 16px 0;font-size:13px}
+  .dcols{padding:14px 16px 6px;gap:22px}
+  .hm{grid-template-columns:20px repeat(24,1fr);gap:2px}
+  .hm span{font-size:10px}.hm i{height:13px;border-radius:3px}
+  .hmx{grid-template-columns:20px repeat(8,1fr);font-size:10px}
+  .ttls{padding:8px 16px 18px}
+  .trow{grid-template-columns:1fr 60px 72px;gap:10px;font-size:12px}
+  .arow{gap:16px}
+  .astats{grid-template-columns:1fr 1fr 1fr;display:grid;min-width:0;width:100%}
+  .astats .cap b{font-size:13px}
+  #tip{max-width:80vw}
+  .lk input{font-size:16px}
+}
+@media(max-width:360px){.apps{grid-template-columns:1fr}.astats{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -643,8 +709,8 @@ function updateBalance(){
     el.querySelector('.p').textContent = Math.round(cur[k]/tot*100)+'% времени' + (k==='social' && vWeek>600 ? ' · 🎙 +'+fmt(vWeek)+' фоном' : '');
     const x = el.querySelector('.x');
     if(prev[k] > 600){ const ch = Math.round((cur[k]-prev[k])/prev[k]*100);
-      x.className = 'x ' + (ch>0 ? 'up' : 'down'); x.textContent = (ch>0?'▲ +':'▼ ')+ch+'% к прошлой'; }
-    else { x.className='x'; x.textContent = cur[k] ? 'новое на этой неделе' : ''; }
+      x.className = 'x ' + (ch>0 ? 'up' : 'down'); x.innerHTML = (ch>0?'▲ +':'▼ ')+ch+'%<span class="kp"> к прошлой</span>'; }
+    else { x.className='x'; x.textContent = cur[k] ? 'новое' : ''; }
     const list = Object.entries(per[k]).sort((x,y)=>y[1]-x[1]).slice(0,6), mx = list[0]?.[1]||1;
     let html = list.map(([p,v])=>`<div class="bi" style="--c1:${info(p).c1};--c2:${info(p).c2}">${miniIco(p)}<span>${esc(info(p).n)}</span><div class="pb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${fmt(v)}</b></div>`).join('');
     if(!list.length) html = '<div class="bnote">За неделю ничего</div>';
@@ -742,6 +808,7 @@ function buildGrid(){
     for(let d=0; d<7; d++){ const ts = ws + d*86400 + 3600; html += `<i class="c${ts>end+86400?' fut':''}" data-k="${dkey(ts)}"></i>`; }
   }
   g.innerHTML = html;
+  requestAnimationFrame(()=>{ g.parentElement.scrollLeft = g.parentElement.scrollWidth; });   // на телефоне сразу показываем последние недели
 }
 function updateGrid(){
   const f = st.filt==='app' ? st.app : null;
@@ -823,8 +890,25 @@ $('moreBtn').onclick = () => { st.allApps = !st.allApps; updMoreBtn(); };
 $('demoBtn2').onclick = () => $('demoBtn').click();
 $('demoBtn').onclick = () => { st.demo=!st.demo; history.replaceState(null,'',st.demo?'#demo':'#'); prepare(st.demo?makeDemo():REAL); st.app=D.rank[0]; buildCards(); updateSub(); updateBalance(); render(true); };
 addEventListener('resize', moveSeg);
+// на телефоне переключатель периода выносим из шапки, чтобы он прилипал к верху при прокрутке
+const MQ = matchMedia('(max-width:640px)');
+function placeSeg(){ const seg=$('seg'), hd=document.querySelector('header'); if(MQ.matches){ if(seg.parentElement===hd) hd.after(seg); } else if(seg.parentElement!==hd) hd.appendChild(seg); moveSeg(); }
+MQ.addEventListener('change', placeSeg); placeSeg();
 const tip = $('tip');
+let tipTimer;
+document.addEventListener('click', e=>{
+  if(!matchMedia('(hover:none)').matches) return;
+  const el = e.target.closest('[data-tip]');
+  if(!el){ tip.style.display='none'; return; }
+  tip.textContent = el.dataset.tip; tip.style.display='block';
+  const r = el.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(r.left + r.width/2 - tip.offsetWidth/2, innerWidth - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = (r.top - tip.offsetHeight - 8 > 8 ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px';
+  clearTimeout(tipTimer); tipTimer = setTimeout(()=>tip.style.display='none', 2500);
+});
+addEventListener('scroll', ()=>{ if(matchMedia('(hover:none)').matches) tip.style.display='none'; }, {passive:true});
 document.addEventListener('mousemove', e=>{
+  if(matchMedia('(hover:none)').matches) return;
   const el = e.target.closest('[data-tip]');
   if(!el){ tip.style.display='none'; return; }
   tip.textContent = el.dataset.tip; tip.style.display='block';
