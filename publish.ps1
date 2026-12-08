@@ -166,6 +166,9 @@ $site = Join-Path $root 'site-out'
 New-Item -ItemType Directory -Force $site | Out-Null
 Get-ChildItem $site -Force | Remove-Item -Recurse -Force   # и старый .git тоже: каждый раз коммит с нуля
 Copy-Item (Join-Path $root 'dashboard.html') (Join-Path $site 'index.html')
+# иконки, манифест и офлайн-режим — чтобы сайт ставился на телефон как приложение
+$web = Join-Path $root 'web'
+if (Test-Path $web) { Copy-Item (Join-Path $web '*') $site -Force }
 [IO.File]::WriteAllText((Join-Path $site 'stats.json'), (J $out), $utf8)
 [IO.File]::WriteAllText((Join-Path $site '.nojekyll'), '', $utf8)
 [IO.File]::WriteAllText((Join-Path $site 'robots.txt'), "User-agent: *`nDisallow: /`n", $utf8)

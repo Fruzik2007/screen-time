@@ -8,6 +8,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Экран. время">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -199,6 +203,77 @@ u{text-decoration:none;font-size:.62em;color:var(--mut);font-weight:600;margin:0
 .ac .vc{font-size:12px;color:var(--mut);margin-top:9px;min-height:16px}
 .vrow{margin:8px 28px 0;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--social) 12%,transparent);border:1px solid color-mix(in srgb,var(--social) 30%,transparent);font-size:14px}
 .vrow b{color:#fff}
+/* навигация по истории */
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnav{display:flex;align-items:center;gap:2px;background:#ffffff08;border:1px solid var(--line);border-radius:999px;padding:4px}
+.pnav button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;line-height:1;cursor:pointer;transition:background .2s}
+.pnav button:hover:not(:disabled){background:#ffffff12}
+.pnav button:disabled{opacity:.25;cursor:default}
+.pnav span{min-width:128px;text-align:center;font-weight:600;font-size:13px;white-space:nowrap}
+.pnav.off{display:none}
+/* лента дня */
+.tlc{margin-top:16px}
+.tlh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tlh h3{margin:0}
+.tl2{position:relative;height:46px;background:#ffffff08;border-radius:12px;overflow:hidden;margin-top:12px}
+.tl2 b{position:absolute;top:0;bottom:0;display:grid;place-items:center;background:linear-gradient(180deg,var(--c2),var(--c1));box-shadow:inset -1px 0 #0005;min-width:2px;transition:filter .2s}
+.tl2 b:hover{filter:brightness(1.25)}
+.tl2 b img{width:22px;height:22px;border-radius:5px;object-fit:contain;filter:drop-shadow(0 1px 3px #0009);pointer-events:none}
+.tl2 .now{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #fff;z-index:2}
+.tlv{position:relative;height:6px;margin-top:4px}
+.tlv b{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--social);opacity:.85;min-width:2px}
+.tlx{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
+.tlist{margin-top:14px;display:grid;gap:2px}
+.tr{display:grid;grid-template-columns:104px 26px 1fr auto;gap:12px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;transition:background .2s}
+.tr:hover{background:#ffffff08}
+.tr .t{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.tr .ico{width:26px;height:26px;border-radius:8px;font-size:10px;box-shadow:none}
+.tr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .nm small{color:var(--social);margin-left:8px;font-size:11px}
+.tr b{font-variant-numeric:tabular-nums}
+.tlempty{color:var(--mut);padding:14px 4px}
+/* итоги месяца */
+.wrc{margin-top:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 22%,#16181f),#14161c 60%)}
+.wrh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.wrt b{display:block;font-size:17px}
+.wrm{display:flex;gap:8px;flex-wrap:wrap}
+.wrm .chip.cur{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--a1),var(--a2))}
+@property --w1{syntax:'<color>';inherits:true;initial-value:#cd412b}
+@property --w2{syntax:'<color>';inherits:true;initial-value:#ff8a3d}
+#wr{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05060a;overflow:hidden;color:#fff;transition:--w1 .9s,--w2 .9s}
+.wr-bg{position:absolute;inset:-25%;background:radial-gradient(45% 45% at 30% 30%,var(--w1),transparent 70%),radial-gradient(45% 45% at 72% 72%,var(--w2),transparent 70%);opacity:.6;filter:blur(30px);animation:wrfloat 14s ease-in-out infinite alternate}
+@keyframes wrfloat{to{transform:rotate(25deg) scale(1.15)}}
+.wr-bars{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:4}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:#ffffff35;overflow:hidden}
+.wr-bars i b{display:block;height:100%;width:0;background:#fff}
+.wr-bars i.done b{width:100%}
+.wr-bars i.cur b{animation:wrbar var(--dur,6.5s) linear forwards}
+@keyframes wrbar{to{width:100%}}
+.wr-x{position:absolute;top:calc(26px + env(safe-area-inset-top));right:14px;z-index:5;background:#ffffff1c;border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px;cursor:pointer}
+.wr-l,.wr-r{position:absolute;top:0;bottom:0;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wr-l{left:0;width:33%}.wr-r{right:0;width:67%}
+.wr-s{position:relative;z-index:4;width:min(460px,92vw);padding:24px;text-align:center;pointer-events:none}
+.wr-s>*{animation:fadeUp .7s var(--ease) both}
+.wr-s>*:nth-child(2){animation-delay:.12s}.wr-s>*:nth-child(3){animation-delay:.24s}.wr-s>*:nth-child(4){animation-delay:.36s}.wr-s>*:nth-child(5){animation-delay:.48s}.wr-s>*:nth-child(6){animation-delay:.6s}
+.wr-k{font-size:13px;text-transform:uppercase;letter-spacing:.16em;color:#ffffffb0;font-weight:700}
+.wr-h{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:12px 0}
+.wr-n{font-size:82px;font-weight:800;letter-spacing:-.05em;line-height:1;margin:16px 0;font-variant-numeric:tabular-nums}
+.wr-n u{font-size:.4em;color:#ffffffb0}
+.wr-p{font-size:16px;color:#ffffffd0;line-height:1.5}
+.wr-p b{color:#fff}
+.wr-ico{width:124px;height:124px;margin:16px auto 10px;border-radius:30px;font-size:42px}
+.wr-list{display:grid;gap:12px;text-align:left;margin-top:20px}
+.wr-row{display:grid;grid-template-columns:20px 38px 1fr auto;gap:12px;align-items:center;font-size:15px}
+.wr-row .r{color:#ffffff90;font-weight:800}
+.wr-row .ico{width:38px;height:38px;border-radius:10px;font-size:13px;box-shadow:none}
+.wr-row .pb{margin-top:6px;height:6px}
+.wr-s .pb i{animation:wrgrow 1.1s .5s var(--ease) both}
+@keyframes wrgrow{from{width:0}}
+.wr-row b{font-variant-numeric:tabular-nums}
+.wr-btn{pointer-events:auto;position:relative;z-index:4;margin-top:22px;display:inline-flex;background:#fff;color:#0a0b0f;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:700;cursor:pointer}
+.a2hs{display:flex;gap:12px;align-items:center;padding:12px 16px;margin-bottom:14px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line2);font-size:13px}
+.a2hs p{margin:0;flex:1}
+.a2hs button{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
 #lock{position:fixed;inset:0;background:#05060acc;backdrop-filter:blur(10px);display:grid;place-items:center;z-index:20}
 .lk{width:min(400px,92vw);text-align:center;display:grid;gap:12px;justify-items:center;padding:30px 28px}
 .lk b{font-size:20px}.lk p{margin:0;color:var(--mut);font-size:13px}
@@ -228,7 +303,14 @@ body{-webkit-tap-highlight-color:transparent}
   header{gap:10px;margin-bottom:12px}
   .logo{width:36px;height:36px;border-radius:11px}
   .ttl b{font-size:17px}.ttl span{font-size:12px}
-  .segc{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:6;margin-bottom:12px;background:#14161ccc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .wrap{padding-top:calc(14px + env(safe-area-inset-top))}
+  .ctl{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:6;margin-bottom:12px;gap:6px}
+  .ctl .segc,.ctl .pnav{width:100%;background:#14161cd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .pnav span{flex:1}
+  .tr{grid-template-columns:84px 22px 1fr auto;gap:8px;font-size:13px;padding:6px 4px}
+  .tr .ico{width:22px;height:22px}
+  .tl2{height:40px}.tl2 b img{width:18px;height:18px}
+  .wr-h{font-size:32px}.wr-n{font-size:64px}
   .segc button{flex:1;padding:9px 6px;font-size:14px}
   #demoBtn,#lockBtn{padding:6px 10px;font-size:12px}
   .card{padding:16px;border-radius:18px;box-shadow:0 10px 24px -16px #000}
@@ -283,11 +365,14 @@ body{-webkit-tap-highlight-color:transparent}
     <div class="ttl"><b>Экранное время</b><span id="sub"></span></div>
     <button class="chip" id="demoBtn" hidden><i></i><span></span></button>
     <button class="chip" id="lockBtn" hidden title="Забыть пароль на этом устройстве">🔓 Выйти</button>
-    <div class="segc" id="seg"><div class="pill"></div>
-      <button data-r="today">Сегодня</button><button data-r="week">Неделя</button><button data-r="all">Всё время</button>
+    <div class="ctl" id="ctl"><div class="segc" id="seg"><div class="pill"></div>
+      <button data-r="today">День</button><button data-r="week">Неделя</button><button data-r="all">Всё время</button>
+    </div>
+      <div class="pnav" id="pnav"><button id="pPrev" aria-label="Назад">‹</button><span id="pLbl"></span><button id="pNext" aria-label="Вперёд">›</button></div>
     </div>
   </header>
 
+  <div class="a2hs" id="a2hs" hidden><span style="font-size:22px">📱</span><p><b>Сделай приложение на iPhone:</b> нажми <b>Поделиться</b> (квадрат со стрелкой) внизу Safari → <b>«На экран „Домой“»</b>. Пароль в приложении нужно будет ввести один раз.</p><button id="a2hsX" aria-label="Скрыть">✕</button></div>
   <div class="demo-b" id="demoBanner" hidden>
     <p>🎭 <b>Это демо-профиль</b> — цифры придуманы для примера (Rust, Discord, «сегодня 3 часа» и т.д.). Твоя настоящая статистика появится здесь после установки трекера: он считает с момента установки.</p>
     <button class="chip" id="demoBtn2" hidden>Показать мои данные</button>
@@ -304,11 +389,23 @@ body{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
     <div class="card">
-      <h3>Статистика за неделю</h3>
-      <div class="lbl">На что ушли последние 7 дней — и как это изменилось к прошлой неделе</div>
+      <h3 id="balT">Статистика за неделю</h3>
+      <div class="lbl" id="balS">На что ушли последние 7 дней — и как это изменилось к прошлой неделе</div>
       <div class="stack" id="stack"><i style="background:var(--game)"></i><i style="background:var(--social)"></i><i style="background:var(--work)"></i></div>
       <div id="bals"></div>
     </div>
+  </div>
+
+  <section class="card full tlc" id="tlCard" hidden>
+    <div class="tlh"><h3>Лента дня</h3><span class="lbl" id="tlSum"></span></div>
+    <div class="tl2" id="tl"></div>
+    <div class="tlv" id="tlv"></div>
+    <div class="tlx"><span>05</span><span>08</span><span>11</span><span>14</span><span>17</span><span>20</span><span>23</span><span>02</span><span>05</span></div>
+    <div class="tlist" id="tlist"></div>
+  </section>
+
+  <div class="card full wrc" id="wrCard">
+    <div class="wrh"><div class="wrt"><b>🎁 Итоги месяца</b><span class="lbl">твой месяц в историях — листай, как сторис</span></div><div class="wrm" id="wrMonths"></div></div>
   </div>
 
   <div class="sec-t"><h2>Игры и программы</h2><span>нажми на карточку</span></div>
@@ -354,6 +451,8 @@ body{-webkit-tap-highlight-color:transparent}
   </div>
 </div>
 <div id="tip"></div>
+<div id="wr" hidden><div class="wr-bg"></div><div class="wr-bars" id="wrBars"></div><button class="wr-x" id="wrX" aria-label="Закрыть">✕</button>
+  <div class="wr-l" id="wrL"></div><div class="wr-r" id="wrR"></div><div class="wr-s" id="wrS"></div></div>
 <div id="lock" hidden><form id="lkForm" class="card lk">
   <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
   <b>Данные зашифрованы</b>
@@ -577,14 +676,23 @@ function prepare(raw){
   for(const v of D.voice) if(!D.rank.includes(v[2])) D.rank.push(v[2]);   // программы, где ты был только в голосовом
   D.allTot = tot;
 }
-function rangeStart(r){ const n=nowS(); return r==='all' ? -Infinity : dayStart(n) - (r==='week' ? 6*86400 : 0); }
+// границы периода с учётом истории: st.off = сколько дней/недель назад
+function rangeBounds(r=st.range, off=st.off){
+  const t0 = dayStart(nowS());
+  if(r==='today'){ const a = t0 - off*86400; return [a, a+86400]; }
+  if(r==='week'){ const b = t0 + 86400 - off*7*86400; return [b-7*86400, b]; }
+  return [-Infinity, Infinity];
+}
+const rangeStart = r => rangeBounds(r)[0];
 
 function compute(r){
-  if(CACHE[r]) return CACHE[r];
-  const start = rangeStart(r);
+  const key = r==='all' ? 'all' : r+':'+st.off;
+  return CACHE[key] || (CACHE[key] = computeRange(...rangeBounds(r)));
+}
+function computeRange(start, end){
   const o = {total:0, cats:{game:0,social:0,work:0}, how:new Float64Array(168), A:{}, days:new Set()};
   for(const [s,d,p,t,hh] of D.segs){
-    if(s<start) continue;
+    if(s<start || s>=end) continue;
     const a = o.A[p] || (o.A[p] = {sec:0, wd:new Float64Array(7), heat:new Float64Array(168), titles:{}, segs:[]});
     const w = wdOf(s), h = hcol(s);
     a.sec+=d; a.wd[w]+=d; a.heat[w*24+h]+=d; a.segs.push([s,d]);
@@ -593,8 +701,8 @@ function compute(r){
   }
   for(const p in o.A) o.A[p].sessions = sessions(o.A[p].segs);
   o.V = {}; o.voice = 0;
-  for(const [s,d,p] of D.voice) if(s>=start){ o.V[p]=(o.V[p]||0)+d; o.voice+=d; }
-  return CACHE[r] = o;
+  for(const [s,d,p] of D.voice) if(s>=start && s<end){ o.V[p]=(o.V[p]||0)+d; o.voice+=d; }
+  return o;
 }
 // сессия — отрезки одной программы с перерывами не больше 10 минут (алт-таб в Discord не рвёт катку)
 function sessions(segs){
@@ -618,7 +726,7 @@ function peakOf(heat){
 }
 
 /* ================== состояние ================== */
-const st = {range:'week', app:null, filt:'app', demo:false, hasReal:false};
+const st = {range:'week', off:0, app:null, filt:'app', demo:false, hasReal:false};
 
 /* ================== отрисовка ================== */
 const $ = id => document.getElementById(id);
@@ -665,13 +773,35 @@ function updateCards(o){
   });
 }
 
+const hhmm = ts => { const d=new Date(ts*1000); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+const dayName = ts => { const d=sd(ts+3600); return d.getDate()+' '+MONF[d.getMonth()]+', '+WD[(d.getDay()+6)%7].toLowerCase(); };
+const shortRange = (a,b) => { const x=sd(a+3600), y=sd(b-3600); return x.getDate()+(x.getMonth()!==y.getMonth()?' '+MON[x.getMonth()]:'')+'–'+y.getDate()+' '+MON[y.getMonth()]; };
+function periodLabel(){
+  if(st.range==='all') return 'Всё время';
+  const [a,b] = rangeBounds();
+  if(st.range==='today') return st.off===0 ? 'Сегодня' : st.off===1 ? 'Вчера' : dayName(a);
+  return st.off===0 ? 'Эта неделя' : st.off===1 ? 'Прошлая неделя' : shortRange(a,b);
+}
+function periodFor(){   // «за …» для подписей
+  if(st.range==='all') return 'за всё время';
+  const [a,b] = rangeBounds();
+  if(st.range==='today') return st.off===0 ? 'сегодня' : st.off===1 ? 'вчера' : dayName(a);
+  return st.off===0 ? 'за неделю' : st.off===1 ? 'за прошлую неделю' : 'за '+shortRange(a,b);
+}
+function updateNav(){
+  const nav=$('pnav'); nav.classList.toggle('off', st.range==='all');
+  $('pLbl').textContent = periodLabel();
+  $('pNext').disabled = st.off===0;
+  const first = D.segs[0]?.[0] ?? nowS();
+  $('pPrev').disabled = rangeBounds()[0] <= dayStart(first);
+}
 function updateHero(o){
-  const L = {today:'Сегодня за компьютером', week:'За неделю за компьютером', all:'За всё время за компьютером'};
-  $('heroL').textContent = L[st.range];
+  const pf = periodFor();
+  $('heroL').textContent = pf[0].toUpperCase()+pf.slice(1) + ' за компьютером';
   tSec($('heroV'), o.total);
   const nd = Math.max(1,o.days.size);
   $('heroS').textContent = st.range==='today'
-    ? (o.total ? `${Object.keys(o.A).length} ${plural(Object.keys(o.A).length,'программа','программы','программ')} · игры: ${fmt(o.cats.game)}` : 'Сегодня пока тихо')
+    ? (o.total ? `${Object.keys(o.A).length} ${plural(Object.keys(o.A).length,'программа','программы','программ')} · игры: ${fmt(o.cats.game)}` : st.off ? 'В этот день компьютер не включался' : 'Сегодня пока тихо')
     : `в среднем ${fmt(o.total/nd)} в день · ${nd} ${plural(nd,'активный день','активных дня','активных дней')}`;
   const pk = peakOf(o.how);
   $('cPeak').innerHTML = pk ? `${WD[pk.w]}, <em>${partOfDay(pk.h)}</em> · ${pad(pk.h)}:00` : '—';
@@ -682,16 +812,19 @@ function updateHero(o){
   $('cFav').innerHTML = fav ? `${inlIco(fav)}${esc(info(fav).n)} · <em>${Math.round(o.A[fav].sec/o.total*100)}%</em>` : '—';
 }
 
-function appsByCat(a){
+function appsByCat(a, b=Infinity){
   const m = {game:{}, social:{}, work:{}};
-  for(const [s,d,p,t,hh] of D.segs) if(s>=a){ const c=catOf(p,t,hh); m[c][p]=(m[c][p]||0)+d; }
+  for(const [s,d,p,t,hh] of D.segs) if(s>=a && s<b){ const c=catOf(p,t,hh); m[c][p]=(m[c][p]||0)+d; }
   return m;
 }
 function updateBalance(){
-  const n = nowS(), a = dayStart(n)-6*86400;
-  const cur = catsBetween(a, Infinity), prev = catsBetween(a-7*86400, a), per = appsByCat(a);
+  const [a, b] = rangeBounds('week', st.range==='week' ? st.off : 0);
+  const cur = catsBetween(a, b), prev = catsBetween(a-7*86400, a), per = appsByCat(a, b);
+  const old = st.range==='week' && st.off;
+  $('balT').textContent = old ? 'Статистика за '+shortRange(a,b) : 'Статистика за неделю';
+  $('balS').textContent = old ? 'На что ушла эта неделя — и как это изменилось к неделе до неё' : 'На что ушли последние 7 дней — и как это изменилось к прошлой неделе';
   let vWeek = 0; const vApps = {};
-  for(const [s,d,p] of D.voice) if(s>=a){ vWeek+=d; vApps[p]=(vApps[p]||0)+d; }
+  for(const [s,d,p] of D.voice) if(s>=a && s<b){ vWeek+=d; vApps[p]=(vApps[p]||0)+d; }
   const tot = cur.game+cur.social+cur.work || 1;
   const ks = ['game','social','work'];
   $('stack').querySelectorAll('i').forEach((el,i)=>{ el.style.flexGrow = cur[ks[i]]/tot*100 || 0.0001; });
@@ -729,7 +862,7 @@ function updateDetail(o, swap){
   const first = all?.segs[0]?.[0];
   $('dSub').textContent = first ? 'с '+dateH(first) : '';
   const isGame = i.cat==='game';
-  $('dTotL').textContent = (isGame ? 'Наиграно' : 'Проведено') + ' · ' + {today:'сегодня',week:'за неделю',all:'за всё время'}[st.range];
+  $('dTotL').textContent = (isGame ? 'Наиграно' : 'Проведено') + ' · ' + periodFor();
   tSec($('dTot'), a?.sec||0);
   tSec($('dAll'), all?.sec||0);
   const dset = new Set((all?.segs||[]).map(s=>dkey(s[0])));
@@ -749,7 +882,7 @@ function updateDetail(o, swap){
   bar($('dShare'), share);
   const vs = o.V[p]||0, vbox = $('dVoice');
   vbox.style.display = vs ? '' : 'none';
-  if(vs){ const ov = overlapWithGames(p, rangeStart(st.range));
+  if(vs){ const ov = overlapWithGames(p, ...rangeBounds());
     vbox.innerHTML = `🎙 В голосовом за период: <b>${fmt(vs)}</b>${ov>60 ? ` · из них во время игр: <b>${fmt(ov)}</b>` : ''} <span style="color:var(--mut)">— считается, даже когда окно свёрнуто</span>`; }
   const wmax = Math.max(...wd, 1);
   [...$('dWd').children].forEach((row,k)=>{
@@ -778,9 +911,9 @@ function updateDetail(o, swap){
   $('dTtl').innerHTML = tt.map(([k,v])=>`<div class="trow"><span title="${esc(k)}">${esc(k)}</span><div class="pb"><i style="width:${(v/tmax*100).toFixed(1)}%"></i></div><b>${fmt(v)}</b></div>`).join('');
 }
 
-function overlapWithGames(p, start){
-  const v = D.voice.filter(x=>x[2]===p && x[0]>=start).map(x=>[x[0],x[0]+x[1]]);
-  const g = D.segs.filter(x=>x[0]>=start && catOf(x[2],x[3],x[4])==='game').map(x=>[x[0],x[0]+x[1]]);
+function overlapWithGames(p, start, end=Infinity){
+  const v = D.voice.filter(x=>(!p || x[2]===p) && x[0]>=start && x[0]<end).map(x=>[x[0],x[0]+x[1]]);
+  const g = D.segs.filter(x=>x[0]>=start && x[0]<end && catOf(x[2],x[3],x[4])==='game').map(x=>[x[0],x[0]+x[1]]);
   let i=0, j=0, sum=0;
   while(i<v.length && j<g.length){ const a=Math.max(v[i][0],g[j][0]), b=Math.min(v[i][1],g[j][1]); if(b>a) sum+=b-a; if(v[i][1]<g[j][1]) i++; else j++; }
   return sum;
@@ -788,8 +921,8 @@ function overlapWithGames(p, start){
 function titlesFor(p, a){
   if(!WEB || st.demo) return a?.titles;
   if(!TITLES) return STATS && STATS.priv ? 'locked' : null;
-  const from = st.range==='all' ? '' : dkey(rangeStart(st.range)+3600), out = {};
-  for(const k in TITLES) if(k>=from) for(const [t,v] of (TITLES[k][p]||[])) out[t]=(out[t]||0)+v;
+  const [ra,rb] = rangeBounds(), from = st.range==='all' ? '' : dkey(ra+3600), to = st.range==='all' ? '9' : dkey(rb-3600), out = {};
+  for(const k in TITLES) if(k>=from && k<=to) for(const [t,v] of (TITLES[k][p]||[])) out[t]=(out[t]||0)+v;
   return out;
 }
 const agoTxt = s => s<3600 ? Math.max(1,Math.round(s/60))+' мин' : s<86400 ? Math.round(s/3600)+' ч' : Math.round(s/86400)+' дн.';
@@ -848,9 +981,35 @@ function moveSeg(){
 
 function render(swap){
   const o = compute(st.range);
-  moveSeg(); setAccent(st.app);
-  updateHero(o); updateCards(o); updateDetail(o, swap); updateGrid();
+  moveSeg(); setAccent(st.app); updateNav();
+  updateHero(o); updateCards(o); updateDetail(o, swap); updateGrid(); updateBalance(); updateTimeline();
 }
+
+/* ----- лента дня: что и когда было запущено ----- */
+function updateTimeline(){
+  const card = $('tlCard'); card.hidden = st.range!=='today'; if(card.hidden) return;
+  const [a,b] = rangeBounds(), W = 86400;
+  const segs = D.segs.filter(x=>x[0]>=a && x[0]<b);
+  const blocks = [];
+  for(const [s,d,p] of segs){ const l=blocks[blocks.length-1]; if(l && l.p===p && s-l.e<=120) l.e=Math.max(l.e,s+d); else blocks.push({p, s, e:s+d}); }
+  const pct = x => (Math.max(0,Math.min(W,x-a))/W*100).toFixed(3);
+  let html = blocks.map(k=>{ const i=info(k.p), w=(k.e-k.s)/W*100, src=iconSrc(k.p)||GLYPHS[k.p];
+    return `<b style="left:${pct(k.s)}%;width:${w.toFixed(3)}%;--c1:${i.c1};--c2:${i.c2}" data-tip="${esc(i.n+'\n'+hhmm(k.s)+' – '+hhmm(k.e)+' · '+fmt(k.e-k.s))}">${w>3.2 && src ? `<img src="${src}" alt="">` : ''}</b>`; }).join('');
+  if(st.off===0) html += `<i class="now" style="left:${pct(nowS())}%" data-tip="Сейчас ${hhmm(nowS())}"></i>`;
+  $('tl').innerHTML = html;
+  const vb = []; for(const [s,d,p] of D.voice) if(s>=a && s<b){ const l=vb[vb.length-1]; if(l && s-l.e<=60) l.e=s+d; else vb.push({s, e:s+d, p}); }
+  $('tlv').innerHTML = vb.map(v=>`<b style="left:${pct(v.s)}%;width:${((v.e-v.s)/W*100).toFixed(3)}%" data-tip="${esc('🎙 '+info(v.p).n+' — голосовой\n'+hhmm(v.s)+' – '+hhmm(v.e)+' · '+fmt(v.e-v.s))}"></b>`).join('');
+  const per = {}; for(const [s,d,p] of segs) (per[p]||(per[p]=[])).push([s,d]);
+  const list = []; for(const p in per) for(const x of sessions(per[p])) if(x.dur>=180) list.push({...x, p});
+  list.sort((x,y)=>x.s-y.s);
+  const vIn = (s,e) => { let t=0; for(const v of vb) t += Math.max(0, Math.min(e,v.e)-Math.max(s,v.s)); return t; };
+  const total = segs.reduce((t,x)=>t+x[1],0);
+  $('tlSum').textContent = total ? `${hhmm(segs[0][0])} – ${hhmm(segs[segs.length-1][0]+segs[segs.length-1][1])} · ${list.length} ${plural(list.length,'заход','захода','заходов')}` : '';
+  $('tlist').innerHTML = total ? list.slice(0,40).map(x=>{ const vs=vIn(x.s,x.e);
+    return `<div class="tr" data-app="${esc(x.p)}"><span class="t">${hhmm(x.s)} – ${hhmm(x.e)}</span>${miniIco(x.p)}<span class="nm">${esc(info(x.p).n)}${vs>120 && x.p!=='Discord' ? `<small>🎙 ${fmt(vs)}</small>` : ''}</span><b>${fmt(x.dur)}</b></div>`; }).join('')
+    : `<div class="tlempty">${st.off ? 'В этот день компьютер не включался или трекер ещё не был установлен.' : 'Сегодня ещё ничего не запускалось.'}</div>`;
+}
+$('tlist').addEventListener('click', e=>{ const r=e.target.closest('.tr'); if(r) selectApp(r.dataset.app); });
 function selectApp(p){
   if(p===st.app) return;
   st.app = p; render(true);
@@ -873,6 +1032,94 @@ function updateSub(){
   b.querySelector('span').textContent = st.demo ? 'Показать мои данные' : 'Посмотреть демо';
 }
 
+/* ================== итоги месяца (сторис) ================== */
+const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONP = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+const monthStart = (y,m) => new Date(y,m,1).getTime()/1000 + SHIFT;
+function buildMonths(){
+  const box = $('wrMonths'), out = [];
+  if(!D.segs.length){ $('wrCard').hidden = true; return; }
+  const f = sd(D.segs[0][0]), n = sd(nowS());
+  for(let y=n.getFullYear(), m=n.getMonth(); (y>f.getFullYear() || m>=f.getMonth()) && out.length<12; m--){
+    if(m<0){ m=11; y--; }
+    const a = monthStart(y,m), b = monthStart(y,m+1);
+    if(D.segs.some(x=>x[0]>=a && x[0]<b)) out.push({y,m,cur:out.length===0 && y===n.getFullYear() && m===n.getMonth()});
+  }
+  $('wrCard').hidden = !out.length;
+  box.innerHTML = out.map(x=>`<button class="chip${x.cur?' cur':''}" data-y="${x.y}" data-m="${x.m}">${MONN[x.m]}${x.y!==n.getFullYear()?' '+x.y:''}${x.cur?' · идёт':''}</button>`).join('');
+}
+$('wrMonths').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(b) openWrap(+b.dataset.y, +b.dataset.m); });
+
+const WR = {slides:[], i:0, timer:0};
+function wrapSlides(y, m){
+  const a = monthStart(y,m), b = monthStart(y,m+1), o = computeRange(a,b), pr = computeRange(monthStart(y,m-1), a);
+  const rank = Object.keys(o.A).sort((x,z)=>o.A[z].sec-o.A[x].sec);
+  const top = rank[0], ti = info(top), nd = Math.max(1,o.days.size), mp = MONP[m];
+  const S = [];
+  const sl = (c1, c2, html) => S.push({c1, c2, html});
+  sl('#cd412b','#7c3aed', `<div class="wr-k">${MONN[m]} ${y}</div><div class="wr-h">Твой месяц<br>за компьютером</div><p class="wr-p">${sd(nowS()).getMonth()===m ? 'Месяц ещё идёт — это итоги на сегодня.' : 'Давай вспомним, как это было.'}<br>Нажимай справа — дальше, слева — назад.</p>`);
+  const diff = pr.total ? Math.round((o.total/pr.total-1)*100) : null;
+  sl('#2563eb','#06b6d4', `<div class="wr-k">Всего в ${mp}</div><div class="wr-n">${fmtU(o.total)}</div><p class="wr-p">${nd} ${plural(nd,'активный день','активных дня','активных дней')} · в среднем <b>${fmt(o.total/nd)}</b> в день${diff!==null ? `<br>${diff>=0 ? '📈 на <b>'+diff+'%</b> больше' : '📉 на <b>'+(-diff)+'%</b> меньше'}, чем месяцем раньше` : ''}</p>`);
+  sl(ti.c1, ti.c2, `<div class="wr-k">Главное приложение месяца</div><div class="ico ${icoKind(top)} wr-ico" style="--c1:${ti.c1};--c2:${ti.c2}">${icoHTML(top)}</div><div class="wr-h">${esc(ti.n)}</div><p class="wr-p"><b>${fmt(o.A[top].sec)}</b> — это ${Math.round(o.A[top].sec/o.total*100)}% всего времени.<br>Самый частый день — <b>${WD[o.A[top].wd.indexOf(Math.max(...o.A[top].wd))]}</b>.</p>`);
+  if(rank.length>1){
+    const mx = o.A[top].sec;
+    sl('#16a34a','#0ea5e9', `<div class="wr-k">Топ-5</div><div class="wr-h">Где прошёл месяц</div><div class="wr-list">${rank.slice(0,5).map((p,i)=>`<div class="wr-row"><span class="r">${i+1}</span>${miniIco(p)}<div>${esc(info(p).n)}<div class="pb"><i style="width:${(o.A[p].sec/mx*100).toFixed(1)}%;--c1:${info(p).c1};--c2:${info(p).c2}"></i></div></div><b>${fmt(o.A[p].sec)}</b></div>`).join('')}</div>`);
+  }
+  let best=null, bp=null;
+  for(const p in o.A) for(const x of o.A[p].sessions) if(!best||x.dur>best.dur){ best=x; bp=p; }
+  if(best) sl(info(bp).c1, '#f59e0b', `<div class="wr-k">Самый длинный заход</div><div class="wr-n">${fmtU(best.dur)}</div><p class="wr-p">${inlIco(bp)}<b>${esc(info(bp).n)}</b> без перерыва<br>${dayName(dayStart(best.s))}, с ${hhmm(best.s)} до ${hhmm(best.e)}</p>`);
+  const pk = peakOf(o.how);
+  let night = 0; for(const [s,d] of D.segs) if(s>=a && s<b){ const h=new Date(s*1000).getHours(); if(h<5) night+=d; }
+  if(pk) sl('#4f46e5','#a855f7', `<div class="wr-k">Твоё время</div><div class="wr-h">${WD[pk.w]}, ${partOfDay(pk.h)}</div><p class="wr-p">Пик активности — около <b>${pad(pk.h)}:00</b>.${night>1800 ? `<br>🌙 После полуночи набралось <b>${fmt(night)}</b>.` : '<br>Ночью почти не сидел — режим уважаем 👏'}</p>`);
+  const c = o.cats, ct = c.game+c.social+c.work || 1;
+  const row = (k,l,clr) => `<div class="wr-row" style="grid-template-columns:1fr auto"><div>${l}<div class="pb"><i style="width:${(c[k]/ct*100).toFixed(1)}%;--c1:${clr};--c2:${clr}"></i></div></div><b>${Math.round(c[k]/ct*100)}%</b></div>`;
+  const lead = c.game>=c.social && c.game>=c.work ? 'Месяц геймера 🎮' : c.work>=c.social ? 'Месяц учёбы и дела 📚' : 'Месяц отдыха 🍿';
+  sl('#e11d48','#f97316', `<div class="wr-k">Баланс</div><div class="wr-h">${lead}</div><div class="wr-list">${row('game','🎮 Игры','var(--game)')}${row('social','🍿 Отдых и общение','var(--social)')}${row('work','📚 Учёба и работа','var(--work)')}</div>`);
+  if(o.voice>600){
+    const vp = Object.keys(o.V).sort((x,z)=>o.V[z]-o.V[x])[0], ov = overlapWithGames(null,a,b);
+    sl('#5865f2','#22d3ee', `<div class="wr-k">Голосовые</div><div class="wr-n">${fmtU(o.voice)}</div><p class="wr-p">в голосе — больше всего в ${inlIco(vp)}<b>${esc(info(vp).n)}</b>${ov>600 ? `<br>Из них <b>${fmt(ov)}</b> — во время игры с друзьями 🎧` : ''}</p>`);
+  }
+  const byDay = {}; for(const [s,d] of D.segs) if(s>=a && s<b){ const k=dayStart(s); byDay[k]=(byDay[k]||0)+d; }
+  const bd = Object.keys(byDay).sort((x,z)=>byDay[z]-byDay[x])[0];
+  sl('#cd412b','#ff8a3d', `<div class="wr-k">Самый жаркий день</div><div class="wr-h">${dayName(+bd)}</div><p class="wr-p"><b>${fmt(byDay[bd])}</b> за компьютером.<br><br>Вот такой у тебя ${MONN[m].toLowerCase()} — до встречи в следующем месяце!</p><button class="wr-btn" id="wrDone">Готово</button>`);
+  return S;
+}
+function openWrap(y, m){
+  WR.slides = wrapSlides(y, m); WR.i = 0;
+  $('wrBars').innerHTML = WR.slides.map(()=>'<i><b></b></i>').join('');
+  $('wr').hidden = false; document.body.style.overflow = 'hidden';
+  showSlide(0);
+}
+function closeWrap(){ clearTimeout(WR.timer); $('wr').hidden = true; document.body.style.overflow = ''; }
+function showSlide(i){
+  if(i<0) i=0;
+  if(i>=WR.slides.length) return closeWrap();
+  WR.i = i; const x = WR.slides[i], w = $('wr');
+  w.style.setProperty('--w1', x.c1); w.style.setProperty('--w2', x.c2);
+  $('wrBars').querySelectorAll('i').forEach((el,k)=>{ el.className = k<i ? 'done' : k===i ? 'cur' : ''; });
+  const s = $('wrS'); s.innerHTML = x.html;
+  const done = $('wrDone'); if(done) done.onclick = closeWrap;
+  clearTimeout(WR.timer); WR.timer = setTimeout(()=>showSlide(WR.i+1), 6500);
+}
+$('wrL').onclick = () => showSlide(WR.i-1);
+$('wrR').onclick = () => showSlide(WR.i+1);
+$('wrX').onclick = closeWrap;
+document.addEventListener('keydown', e=>{
+  if($('wr').hidden) return;
+  if(e.key==='Escape') closeWrap();
+  if(e.key==='ArrowRight' || e.key===' ') { e.preventDefault(); showSlide(WR.i+1); }
+  if(e.key==='ArrowLeft') showSlide(WR.i-1);
+});
+
+/* ================== приложение на телефоне (PWA) ================== */
+if(WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+{
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if(WEB && ios && !app && !localStorage.getItem('a2hsNo')) $('a2hs').hidden = false;
+  $('a2hsX').onclick = () => { localStorage.setItem('a2hsNo','1'); $('a2hs').hidden = true; };
+}
+
 /* ================== запуск ================== */
 let REAL = null;
 async function start(){
@@ -881,18 +1128,25 @@ async function start(){
   st.demo = !st.hasReal || location.hash==='#demo';
   prepare(st.demo ? makeDemo() : REAL);
   st.app = D.rank[0];
-  buildCards(); updateSub(); updateBalance(); render(true);
+  buildCards(); buildMonths(); updateSub(); render(true);
 }
-$('seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b||b.dataset.r===st.range) return; st.range=b.dataset.r; render(false); });
+$('seg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b||b.dataset.r===st.range) return; st.range=b.dataset.r; st.off=0; render(false); });
+$('pPrev').onclick = () => { if(!$('pPrev').disabled){ st.off++; render(false); } };
+$('pNext').onclick = () => { if(st.off>0){ st.off--; render(false); } };
+document.addEventListener('keydown', e=>{
+  if(!$('wr').hidden || e.target.closest('input')) return;
+  if(e.key==='ArrowLeft') $('pPrev').click();
+  if(e.key==='ArrowRight') $('pNext').click();
+});
 $('filt').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; st.filt=b.dataset.f; updateGrid(); });
 $('lockBtn').onclick = () => { forgetKey(); location.reload(); };
 $('moreBtn').onclick = () => { st.allApps = !st.allApps; updMoreBtn(); };
 $('demoBtn2').onclick = () => $('demoBtn').click();
-$('demoBtn').onclick = () => { st.demo=!st.demo; history.replaceState(null,'',st.demo?'#demo':'#'); prepare(st.demo?makeDemo():REAL); st.app=D.rank[0]; buildCards(); updateSub(); updateBalance(); render(true); };
+$('demoBtn').onclick = () => { st.demo=!st.demo; history.replaceState(null,'',st.demo?'#demo':'#'); prepare(st.demo?makeDemo():REAL); st.app=D.rank[0]; st.off=0; buildCards(); buildMonths(); updateSub(); render(true); };
 addEventListener('resize', moveSeg);
 // на телефоне переключатель периода выносим из шапки, чтобы он прилипал к верху при прокрутке
 const MQ = matchMedia('(max-width:640px)');
-function placeSeg(){ const seg=$('seg'), hd=document.querySelector('header'); if(MQ.matches){ if(seg.parentElement===hd) hd.after(seg); } else if(seg.parentElement!==hd) hd.appendChild(seg); moveSeg(); }
+function placeSeg(){ const seg=$('ctl'), hd=document.querySelector('header'); if(MQ.matches){ if(seg.parentElement===hd) hd.after(seg); } else if(seg.parentElement!==hd) hd.appendChild(seg); moveSeg(); }
 MQ.addEventListener('change', placeSeg); placeSeg();
 const tip = $('tip');
 let tipTimer;
@@ -923,7 +1177,7 @@ setInterval(async ()=>{
   const known = D.rank.slice(0,MAXC).join();
   prepare(REAL); if(D.rank.includes(sel)) st.app = sel;
   if(D.rank.slice(0,MAXC).join()!==known) buildCards();
-  updateSub(); updateBalance(); render(false);
+  updateSub(); render(false);
 }, 60000);
 
 /* ================== демо-профиль активного игрока ================== */

@@ -4,6 +4,7 @@ $src  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dest = Join-Path $env:LOCALAPPDATA 'PCTimeTracker'
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $src 'tracker.ps1'), (Join-Path $src 'dashboard.html'), (Join-Path $src 'publish.ps1'), (Join-Path $src 'setup-web.ps1') $dest -Force
+if (Test-Path (Join-Path $src 'web')) { Copy-Item (Join-Path $src 'web') $dest -Recurse -Force }
 # настройки сайта копируем, только если их ещё нет (чтобы не затереть выбранный режим)
 if ((Test-Path (Join-Path $src 'publish.json')) -and -not (Test-Path (Join-Path $dest 'publish.json'))) { Copy-Item (Join-Path $src 'publish.json') $dest }
 
