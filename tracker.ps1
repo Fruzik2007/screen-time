@@ -35,6 +35,16 @@ public static class TTW {
   public static string Title(IntPtr h) { var sb = new StringBuilder(512); GetWindowText(h, sb, 512); return sb.ToString(); }
   [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHDefExtractIcon(string f, int idx, uint flags, out IntPtr large, out IntPtr small, uint size);
   [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder s, ref uint n);
+  // Путь к .exe с минимальными правами: работает и для игр под античитом, где обычный способ возвращает пустоту
+  public static string PathOf(uint pid) {
+    IntPtr h = OpenProcess(0x1000, false, pid);
+    if (h == IntPtr.Zero) return null;
+    try { var sb = new StringBuilder(1024); uint n = 1024; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : null; }
+    finally { CloseHandle(h); }
+  }
 }
 "@
 
@@ -85,10 +95,12 @@ $cur = $null
 function Register-Proc($p) {
   $proc = $p.ProcessName
   if ($names.ContainsKey($proc)) { return }
-  $desc = $p.MainModule.FileVersionInfo.FileDescription
-  if (-not $desc) { $desc = $proc }
-  $names[$proc] = $desc
   $path = $p.Path
+  if (-not $path) { $path = [TTW]::PathOf([uint32]$p.Id) }
+  $desc = $p.MainModule.FileVersionInfo.FileDescription
+  if (-not $desc -and $path) { $desc = [Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }
+  if (-not $desc -or -not $desc.Trim()) { $desc = $proc }
+  $names[$proc] = $desc
   # игры из Steam / Epic / Riot и т.п. помечаем как игры
   $isGame = [int]($path -match '(?i)steamapps\\common|Epic Games|Riot Games|GOG Galaxy\\Games|\\Games\\')
   Write-Line ('N({0},{1},{2});' -f (Esc $proc), (Esc $desc), $isGame)
